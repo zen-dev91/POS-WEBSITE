@@ -1,0 +1,246 @@
+/**
+ * responsive.css
+ * Bayan Basket POS System — Enterprise Responsive Breakpoints
+ *
+ * PRODUCT GRID: Uses a single fluid rule in style.css:
+ *   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr))
+ * No hardcoded column counts — the browser calculates columns automatically.
+ */
+
+/* ─── Ultra Wide & Desktop (≥1920px) ────────────────────────────────────────── */
+@media (min-width: 1920px) {
+  .pos-layout {
+    grid-template-columns: 1fr 380px;
+  }
+
+  .main-content { padding: 24px 32px; }
+}
+
+/* ─── Desktop Standard (1440px – 1919px) ────────────────────────────────────── */
+@media (min-width: 1440px) and (max-width: 1919px) {
+  .pos-layout {
+    grid-template-columns: 1fr 360px;
+  }
+}
+
+/* ─── Laptop (1366px – 1439px) ──────────────────────────────────────────────── */
+@media (min-width: 1366px) and (max-width: 1439px) {
+  .pos-layout {
+    grid-template-columns: 1fr 340px;
+  }
+
+  .main-content { padding: 20px 24px; }
+}
+
+/* ─── Small Laptop (1024px – 1365px) ────────────────────────────────────────── */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .menu-toggle { display: none; }
+  .sidebar { transform: translateX(0) !important; width: 220px; }
+  .main-wrapper { margin-left: 220px; }
+
+  .pos-layout {
+    grid-template-columns: 1fr 320px;
+    gap: 14px;
+  }
+
+  .cart-row__name { max-width: 110px; }
+}
+
+/* ─── Tablet Landscape & Portrait (768px – 1023px) ───────────────────────────── */
+@media (max-width: 1023px) {
+  :root {
+    --sidebar-w: 0px;
+  }
+
+  html, body, .app-wrapper, .main-wrapper {
+    height: auto;
+    overflow: auto;
+  }
+
+  .main-content {
+    height: auto;
+    overflow: visible;
+  }
+
+  .app-section--active {
+    height: auto;
+    min-height: 0;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    width: 260px;
+    z-index: 300;
+  }
+
+  .sidebar--open {
+    transform: translateX(0);
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.45);
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .pos-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .pos-left {
+    height: auto;
+    overflow: visible;
+  }
+
+  .pos-right {
+    position: static;
+    order: -1;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .pos-right > .card:first-child {
+    height: auto;
+    overflow: visible;
+  }
+
+  .cart-table-wrap {
+    max-height: 240px;
+    flex: none;
+  }
+
+  .product-grid {
+    height: auto;
+    overflow: visible;
+    gap: 10px;
+  }
+
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .report-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .topbar { padding: 0 16px; }
+  .main-content { padding: 16px; }
+}
+
+/* ─── Mobile Devices (360px – 767px) ────────────────────────────────────────── */
+@media (max-width: 767px) {
+  :root {
+    --topbar-h: 56px;
+  }
+
+  .main-content { padding: 12px; }
+
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .stat-card { padding: 12px; }
+  .stat-icon { width: 36px; height: 36px; font-size: 16px; }
+  .stat-value { font-size: 16px; }
+  .stat-label { font-size: 10px; }
+
+  .product-grid {
+    gap: 8px;
+  }
+
+  .product-card__image-wrap { height: 85px; min-height: 85px; max-height: 85px; }
+  .product-card__price { font-size: 13px; }
+  .product-card__name { font-size: 11px; min-height: 26px; max-height: 26px; }
+
+  .catalog-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .catalog-controls .input-icon-wrap { grid-column: 1 / -1; min-width: unset; }
+
+  .history-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .chart-canvas-wrap { height: 240px; }
+
+  .topbar__page-title { font-size: 15px; }
+  .topbar__date { display: none; }
+
+  .page-header__title { font-size: 17px; }
+
+  /* History table responsive */
+  .data-table thead tr th:nth-child(3),
+  .data-table tbody tr td:nth-child(3) {
+    display: none; /* hide Time column */
+  }
+
+  .data-table thead tr th:nth-child(4),
+  .data-table tbody tr td:nth-child(4) {
+    display: none; /* hide Customer column */
+  }
+
+  .modal { padding: 20px 16px; }
+  .modal__title { font-size: 17px; }
+  .modal__actions { flex-direction: column; }
+}
+
+/* ─── Very Small Mobile (<360px) ────────────────────────────────────────────── */
+@media (max-width: 359px) {
+  .product-card__actions {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .stat-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Print Styles ──────────────────────────────────────────────────────────── */
+@media print {
+  .sidebar,
+  .topbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .main-wrapper { margin-left: 0; }
+  .main-content { padding: 0; }
+
+  * { box-shadow: none !important; }
+}
+
+/* ─── Reduced Motion ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .product-card:hover { transform: none; }
+  .stat-card:hover    { transform: none; }
+  .btn--primary:hover { transform: none; }
+}

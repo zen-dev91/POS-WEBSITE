@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bayan Basket POS — Professional Point of Sale System for Sari-Sari Stores. Everyday Essentials, Proudly Filipino." />
+  <meta name="theme-color" content="#6366F1" />
+  <title>Bayan Basket POS — Everyday Essentials, Proudly Filipino</title>
+  <!-- Preconnect Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     APP WRAPPER
+══════════════════════════════════════════════ -->
+<div class="app-wrapper">
+
+  <!-- ══════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <!-- Brand Header -->
+    <div class="sidebar__header">
+      <div class="sidebar__logo" aria-hidden="true">🛒</div>
+      <div class="sidebar__brand">
+        <div class="sidebar__name">Bayan Basket</div>
+        <div class="sidebar__tagline">Everyday Essentials, Proudly Filipino.</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar__nav">
+      <div class="nav-section-label">Main</div>
+
+      <button class="nav-link nav-link--active" data-section="pos" aria-label="Point of Sale">
+        <span class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </span>
+        Point of Sale
+      </button>
+
+      <button class="nav-link" data-section="dashboard" aria-label="Dashboard">
+        <span class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </span>
+        Dashboard
+      </button>
+
+      <div class="nav-section-label">Sales</div>
+
+      <button class="nav-link" data-section="history" aria-label="Transaction History">
+        <span class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        Transaction History
+      </button>
+
+      <button class="nav-link" data-section="reports" aria-label="Reports">
+        <span class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
+        Reports
+      </button>
+    </nav>
+
+    <!-- Cashier Info -->
+    <div class="sidebar__footer">
+      <div class="cashier-card">
+        <div class="cashier-avatar" aria-hidden="true">👤</div>
+        <div class="cashier-info">
+          <div class="cashier-name" id="cashier-display">MC KING</div>
+          <div class="cashier-role">Cashier</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════
+       MAIN WRAPPER
+  ══════════════════════════════════════════════ -->
+  <div class="main-wrapper">
+
+    <!-- ── Topbar ──────────────────────────────── -->
+    <header class="topbar" role="banner">
+      <div class="topbar__left">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="topbar__page-title">Point of Sale</span>
+      </div>
+      <div class="topbar__right">
+        <div class="topbar__datetime" aria-live="polite">
+          <span class="topbar__date" id="nav-date"></span>
+          <span class="topbar__clock" id="live-clock" aria-label="Current time"></span>
+        </div>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          onclick="toggleTheme()"
+          aria-label="Toggle dark mode"
+        >
+          <!-- Icon injected by JS -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.98 10.503 10.503 0 0 1-9.694 6.46c-5.799 0-10.5-4.7-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 0 1 .818.162Z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════
+         MAIN CONTENT
+    ══════════════════════════════════════════════ -->
+    <main class="main-content" id="main-content" role="main">
+
+      <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           SECTION: POINT OF SALE
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section class="app-section app-section--active" id="section-pos" aria-label="Point of Sale">
+
+        <div class="pos-layout">
+
+          <!-- ── Left: Product Catalog ──────────── -->
+          <div class="pos-left">
+            <div class="page-header">
+              <h1 class="page-header__title">Product Catalog</h1>
+              <p class="page-header__subtitle">Select products to add to the cart</p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Product categories">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="catalog-controls">
+              <div class="input-icon-wrap">
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                  type="search"
+                  id="catalog-search"
+                  class="input"
+                  placeholder="Search by name or ID… (Ctrl+/)"
+                  aria-label="Search products"
+                  autocomplete="off"
+                />
+              </div>
+
+              <select class="select" id="catalog-sort" aria-label="Sort products" style="width:160px;">
+                <option value="default">Sort: Default</option>
+                <option value="name-asc">Name A → Z</option>
+                <option value="price-asc">Price: Low → High</option>
+                <option value="price-desc">Price: High → Low</option>
+              </select>
+
+              <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+                <input type="number" id="price-min" class="input" placeholder="Min ₱" style="width:80px;" aria-label="Minimum price" min="0"/>
+                <span style="color:var(--color-text-3);font-size:12px;">–</span>
+                <input type="number" id="price-max" class="input" placeholder="Max ₱" style="width:80px;" aria-label="Maximum price" min="0"/>
+              </div>
+
+              <span class="product-count" id="product-count">50 items</span>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="product-grid" id="product-grid" role="list" aria-label="Products">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- ── Right: Cart + Checkout ──────────── -->
+          <aside class="pos-right" aria-label="Shopping Cart and Checkout">
+
+            <!-- Shopping Cart -->
+            <div class="card" aria-label="Shopping Cart">
+              <div class="cart-header">
+                <div class="cart-title">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  Shopping Cart
+                  <span id="cart-badge" class="hidden" aria-label="Items in cart">0</span>
+                </div>
+                <button class="btn btn--ghost btn--sm" id="clear-cart-btn" aria-label="Clear all cart items">Clear All</button>
+              </div>
+
+              <!-- Empty State -->
+              <div id="cart-empty" class="cart-empty" aria-live="polite">
+                <div class="cart-empty__icon">🛒</div>
+                <p class="cart-empty__text">Your cart is empty.<br/>Add products from the catalog.</p>
+              </div>
+
+              <!-- Cart Table -->
+              <div id="cart-table-wrap" class="cart-table-wrap hidden">
+                <table class="cart-table" aria-label="Cart items">
+                  <thead>
+                    <tr>
+                      <th scope="col">Product</th>
+                      <th scope="col">Qty</th>
+                      <th scope="col">Price</th>
+                      <th scope="col">Total</th>
+                      <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cart-items">
+                    <!-- Rendered by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Checkout Panel -->
+            <div class="card" aria-label="Checkout">
+              <div class="card__header">
+                <h2 class="card__title">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  Checkout
+                </h2>
+              </div>
+
+              <!-- Totals -->
+              <div class="checkout-totals">
+                <div class="totals-row">
+                  <span>Subtotal</span>
+                  <span id="co-subtotal">₱0.00</span>
+                </div>
+                <div class="totals-row totals-row--discount hidden" id="discount-row">
+                  <span>Discount (10%)</span>
+                  <span id="co-discount">-₱0.00</span>
+                </div>
+                <div class="totals-row totals-row--total">
+                  <span>Total</span>
+                  <span id="co-total">₱0.00</span>
+                </div>
+                <p class="discount-hint" id="discount-hint" aria-live="polite"></p>
+              </div>
+
+              <!-- Form -->
+              <div class="checkout-form">
+                <div>
+                  <label class="form-label" for="customer-name">Customer Name <span style="color:var(--color-text-3);font-weight:400;">(Optional)</span></label>
+                  <input
+                    type="text"
+                    id="customer-name"
+                    class="input"
+                    placeholder="Walk-in Customer"
+                    autocomplete="off"
+                    aria-label="Customer name"
+                  />
+                </div>
+
+                <div>
+                  <label class="form-label" for="payment-input">Payment Amount</label>
+                  <div class="payment-input-wrap">
+                    <span class="payment-currency" aria-hidden="true">₱</span>
+                    <input
+                      type="number"
+                      id="payment-input"
+                      class="input"
+                      placeholder="0.00"
+                      min="0"
+                      step="0.01"
+                      aria-label="Payment amount in Philippine Peso"
+                    />
+                  </div>
+                </div>
+
+                <div class="change-display" aria-live="polite">
+                  <span class="change-label">Change</span>
+                  <span class="change-value" id="co-change">₱0.00</span>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="checkout-actions">
+                <button
+                  class="btn btn--primary btn--lg btn--full"
+                  id="checkout-btn"
+                  disabled
+                  aria-label="Complete checkout"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  Complete Transaction
+                </button>
+                <button class="btn btn--outline btn--full" id="clear-cart-btn-2" onclick="document.getElementById('clear-cart-btn').click()" aria-label="Clear cart">
+                  Clear Cart
+                </button>
+              </div>
+            </div>
+
+          </aside>
+        </div>
+      </section>
+
+      <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           SECTION: DASHBOARD
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section class="app-section" id="section-dashboard" aria-label="Dashboard">
+        <div class="page-header">
+          <h1 class="page-header__title">Dashboard</h1>
+          <p class="page-header__subtitle">Today's overview at a glance</p>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stat-cards">
+          <div class="stat-card stat-card--green">
+            <div class="stat-icon stat-icon--green" aria-hidden="true">💰</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-today-sales">₱0.00</div>
+              <div class="stat-label">Today's Sales</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--blue">
+            <div class="stat-icon stat-icon--blue" aria-hidden="true">🧾</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-transactions">0</div>
+              <div class="stat-label">Transactions</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--yellow">
+            <div class="stat-icon stat-icon--yellow" aria-hidden="true">📦</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-products-sold">0</div>
+              <div class="stat-label">Products Sold</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--purple">
+            <div class="stat-icon" style="background:rgba(139,92,246,.1);" aria-hidden="true">🏆</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-most-purchased" style="font-size:14px;">—</div>
+              <div class="stat-label">Most Purchased</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Info Card -->
+        <div class="card" style="max-width:600px;">
+          <div class="card__body">
+            <h2 class="card__title" style="margin-bottom:12px;">Quick Tips</h2>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
+                <span style="font-size:18px;flex-shrink:0;">💡</span>
+                <span>Use <kbd style="background:var(--color-surface-2);padding:1px 5px;border-radius:4px;font-size:11px;border:1px solid var(--color-border);">Ctrl+/</kbd> to quickly focus the product search bar.</span>
+              </li>
+              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
+                <span style="font-size:18px;flex-shrink:0;">🎉</span>
+                <span>Customers automatically receive a <strong>10% discount</strong> when their order exceeds ₱1,000!</span>
+              </li>
+              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
+                <span style="font-size:18px;flex-shrink:0;">🖨</span>
+                <span>After checkout, you can <strong>print</strong> or <strong>download</strong> the receipt instantly.</span>
+              </li>
+              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
+                <span style="font-size:18px;flex-shrink:0;">🌙</span>
+                <span>Toggle <strong>Dark Mode</strong> using the moon icon in the top-right corner.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           SECTION: TRANSACTION HISTORY
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section class="app-section" id="section-history" aria-label="Transaction History">
+        <div class="page-header">
+          <h1 class="page-header__title">Transaction History</h1>
+          <p class="page-header__subtitle" id="history-count">0 transactions</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="history-controls">
+          <div class="input-icon-wrap">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="history-search"
+              class="input"
+              placeholder="Search by ID, customer, or product…"
+              aria-label="Search transaction history"
+              autocomplete="off"
+            />
+          </div>
+          <select class="select" id="history-sort" aria-label="Sort transactions" style="width:180px;flex-shrink:0;">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+          </select>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" aria-label="Transaction history">
+              <thead>
+                <tr>
+                  <th scope="col">Transaction ID</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Products</th>
+                  <th scope="col" class="text-center">Qty</th>
+                  <th scope="col" class="text-right">Total</th>
+                  <th scope="col">Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr>
+                  <td colspan="8" class="table-empty">
+                    <div class="table-empty__icon">📋</div>
+                    <div>No transactions yet. Complete a sale to see it here.</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="pagination" id="history-pagination" role="navigation" aria-label="Transaction page navigation"></div>
+        </div>
+      </section>
+
+      <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           SECTION: REPORTS
+      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <section class="app-section" id="section-reports" aria-label="Sales Reports">
+        <div class="page-header">
+          <h1 class="page-header__title">Sales Reports</h1>
+          <p class="page-header__subtitle">Analytics for all recorded transactions</p>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="report-stats">
+          <div class="report-stat">
+            <div class="report-stat__label">Total Sales</div>
+            <div class="report-stat__value" id="report-total-sales">₱0.00</div>
+          </div>
+          <div class="report-stat">
+            <div class="report-stat__label">Transactions</div>
+            <div class="report-stat__value" id="report-total-transactions">0</div>
+          </div>
+          <div class="report-stat">
+            <div class="report-stat__label">Products Sold</div>
+            <div class="report-stat__value" id="report-products-sold">0</div>
+          </div>
+          <div class="report-stat">
+            <div class="report-stat__label">Average Sale</div>
+            <div class="report-stat__value" id="report-avg-sale">₱0.00</div>
+          </div>
+          <div class="report-stat">
+            <div class="report-stat__label">Highest Sale</div>
+            <div class="report-stat__value" id="report-highest-sale">₱0.00</div>
+          </div>
+          <div class="report-stat">
+            <div class="report-stat__label">Lowest Sale</div>
+            <div class="report-stat__value" id="report-lowest-sale">₱0.00</div>
+          </div>
+          <div class="report-stat" style="grid-column: 1 / -1;">
+            <div class="report-stat__label">Most Purchased Product</div>
+            <div class="report-stat__value" id="report-most-purchased" style="font-size:16px;">—</div>
+          </div>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="chart-container" aria-label="Product sales bar chart">
+          <h2 class="card__title" style="margin-bottom:16px;">Top Products by Units Sold</h2>
+          <div class="chart-canvas-wrap">
+            <canvas id="sales-chart" role="img" aria-label="Bar chart showing top products by units sold"></canvas>
+          </div>
+          <p style="font-size:11px;color:var(--color-text-3);text-align:center;margin-top:8px;">
+            Based on all recorded transactions in this session.
+          </p>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /main-wrapper -->
+</div><!-- /app-wrapper -->
+
+<!-- ══════════════════════════════════════════════
+     SUCCESS MODAL
+══════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="success-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal__success-icon" aria-hidden="true">✓</div>
+    <h2 class="modal__title" id="modal-title">Transaction Complete!</h2>
+    <p class="modal__subtitle">The sale has been recorded successfully.</p>
+
+    <div class="modal__details">
+      <div class="modal-detail-row">
+        <span>Transaction ID</span>
+        <span id="modal-txn-id">—</span>
+      </div>
+      <div class="modal-detail-row">
+        <span>Customer</span>
+        <span id="modal-customer">—</span>
+      </div>
+      <div class="modal-detail-row">
+        <span>Total</span>
+        <span id="modal-total">₱0.00</span>
+      </div>
+      <div class="modal-detail-row">
+        <span>Payment</span>
+        <span id="modal-payment">₱0.00</span>
+      </div>
+      <div class="modal-detail-row">
+        <span>Change</span>
+        <span id="modal-change">₱0.00</span>
+      </div>
+    </div>
+
+    <div class="modal__actions">
+      <button class="btn btn--primary" id="modal-receipt-btn" aria-label="Print receipt">
+        🖨 Print Receipt
+      </button>
+      <button class="btn btn--secondary" id="modal-download-btn" aria-label="Download receipt">
+        ⬇ Download
+      </button>
+      <button class="btn btn--outline" id="modal-close-btn" aria-label="Close">
+        ✕ Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════════════ -->
+<div id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS (order matters)
+══════════════════════════════════════════════ -->
+<script src="js/data.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/transaction.js"></script>
+<script src="js/receipt.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
