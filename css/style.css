@@ -545,6 +545,44 @@ button { position: relative; overflow: hidden; }
   text-overflow: ellipsis;
 }
 
+/* Quick Tips Card */
+.quick-tips-card {
+  max-width: 600px;
+  width: 100%;
+}
+
+.tips-title {
+  margin-bottom: 12px;
+}
+
+.tips-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tips-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--color-text-2);
+}
+
+.tips-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.kbd-shortcut {
+  background: var(--color-surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: 1px solid var(--color-border);
+}
+
 /* ─── Buttons ───────────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
@@ -873,7 +911,30 @@ button { position: relative; overflow: hidden; }
   flex-shrink: 0;
 }
 
-.catalog-controls .input-icon-wrap { min-width: 220px; flex: 1; }
+.catalog-controls .input-icon-wrap { min-width: 180px; flex: 1; }
+
+.catalog-sort-select {
+  width: auto;
+  min-width: 140px;
+  flex: 0 1 auto;
+}
+
+.price-range-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.price-input {
+  width: 75px;
+  padding: 8px 10px;
+}
+
+.price-range-dash {
+  color: var(--color-text-3);
+  font-size: 12px;
+}
 
 .product-count {
   font-size: 12px;
@@ -1410,6 +1471,12 @@ button { position: relative; overflow: hidden; }
 
 .history-controls .input-icon-wrap { min-width: 200px; flex: 1; }
 
+.history-sort-select {
+  width: auto;
+  min-width: 160px;
+  flex-shrink: 0;
+}
+
 .history-count {
   font-size: 12px;
   color: var(--color-text-3);
@@ -1575,12 +1642,23 @@ button { position: relative; overflow: hidden; }
   text-overflow: ellipsis;
 }
 
-.chart-container {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  padding: 20px;
+.report-stat--full {
+  grid-column: 1 / -1;
+}
+
+.report-stat__value--text {
+  font-size: 16px;
+}
+
+.chart-title {
+  margin-bottom: 16px;
+}
+
+.chart-footnote {
+  font-size: 11px;
+  color: var(--color-text-3);
+  text-align: center;
+  margin-top: 8px;
 }
 
 .chart-canvas-wrap {

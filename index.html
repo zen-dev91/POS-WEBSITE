@@ -148,17 +148,17 @@
                 />
               </div>
 
-              <select class="select" id="catalog-sort" aria-label="Sort products" style="width:160px;">
+              <select class="select catalog-sort-select" id="catalog-sort" aria-label="Sort products">
                 <option value="default">Sort: Default</option>
                 <option value="name-asc">Name A → Z</option>
                 <option value="price-asc">Price: Low → High</option>
                 <option value="price-desc">Price: High → Low</option>
               </select>
 
-              <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-                <input type="number" id="price-min" class="input" placeholder="Min ₱" style="width:80px;" aria-label="Minimum price" min="0"/>
-                <span style="color:var(--color-text-3);font-size:12px;">–</span>
-                <input type="number" id="price-max" class="input" placeholder="Max ₱" style="width:80px;" aria-label="Maximum price" min="0"/>
+              <div class="price-range-wrap">
+                <input type="number" id="price-min" class="input price-input" placeholder="Min ₱" aria-label="Minimum price" min="0"/>
+                <span class="price-range-dash">–</span>
+                <input type="number" id="price-max" class="input price-input" placeholder="Max ₱" aria-label="Maximum price" min="0"/>
               </div>
 
               <span class="product-count" id="product-count">50 items</span>
@@ -334,24 +334,24 @@
         </div>
 
         <!-- Quick Stats Info Card -->
-        <div class="card" style="max-width:600px;">
+        <div class="card quick-tips-card">
           <div class="card__body">
-            <h2 class="card__title" style="margin-bottom:12px;">Quick Tips</h2>
-            <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
-              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
-                <span style="font-size:18px;flex-shrink:0;">💡</span>
-                <span>Use <kbd style="background:var(--color-surface-2);padding:1px 5px;border-radius:4px;font-size:11px;border:1px solid var(--color-border);">Ctrl+/</kbd> to quickly focus the product search bar.</span>
+            <h2 class="card__title tips-title">Quick Tips</h2>
+            <ul class="tips-list">
+              <li class="tips-item">
+                <span class="tips-icon">💡</span>
+                <span>Use <kbd class="kbd-shortcut">Ctrl+/</kbd> to quickly focus the product search bar.</span>
               </li>
-              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
-                <span style="font-size:18px;flex-shrink:0;">🎉</span>
+              <li class="tips-item">
+                <span class="tips-icon">🎉</span>
                 <span>Customers automatically receive a <strong>10% discount</strong> when their order exceeds ₱1,000!</span>
               </li>
-              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
-                <span style="font-size:18px;flex-shrink:0;">🖨</span>
+              <li class="tips-item">
+                <span class="tips-icon">🖨</span>
                 <span>After checkout, you can <strong>print</strong> or <strong>download</strong> the receipt instantly.</span>
               </li>
-              <li style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--color-text-2);">
-                <span style="font-size:18px;flex-shrink:0;">🌙</span>
+              <li class="tips-item">
+                <span class="tips-icon">🌙</span>
                 <span>Toggle <strong>Dark Mode</strong> using the moon icon in the top-right corner.</span>
               </li>
             </ul>
@@ -381,7 +381,7 @@
               autocomplete="off"
             />
           </div>
-          <select class="select" id="history-sort" aria-label="Sort transactions" style="width:180px;flex-shrink:0;">
+          <select class="select history-sort-select" id="history-sort" aria-label="Sort transactions">
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
             <option value="highest">Highest Amount</option>
@@ -455,19 +455,19 @@
             <div class="report-stat__label">Lowest Sale</div>
             <div class="report-stat__value" id="report-lowest-sale">₱0.00</div>
           </div>
-          <div class="report-stat" style="grid-column: 1 / -1;">
+          <div class="report-stat report-stat--full">
             <div class="report-stat__label">Most Purchased Product</div>
-            <div class="report-stat__value" id="report-most-purchased" style="font-size:16px;">—</div>
+            <div class="report-stat__value report-stat__value--text" id="report-most-purchased">—</div>
           </div>
         </div>
 
         <!-- Bar Chart -->
         <div class="chart-container" aria-label="Product sales bar chart">
-          <h2 class="card__title" style="margin-bottom:16px;">Top Products by Units Sold</h2>
+          <h2 class="card__title chart-title">Top Products by Units Sold</h2>
           <div class="chart-canvas-wrap">
             <canvas id="sales-chart" role="img" aria-label="Bar chart showing top products by units sold"></canvas>
           </div>
-          <p style="font-size:11px;color:var(--color-text-3);text-align:center;margin-top:8px;">
+          <p class="chart-footnote">
             Based on all recorded transactions in this session.
           </p>
         </div>
