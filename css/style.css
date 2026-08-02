@@ -883,7 +883,7 @@ button { position: relative; overflow: hidden; }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
   grid-auto-rows: max-content;
   gap: 10px;
   flex: 1;
