@@ -171,6 +171,21 @@ class TransactionManager {
       .sort((a, b) => b.quantity - a.quantity)
       .slice(0, 10);
   }
+
+  /**
+   * Get summary statistics for dashboard.
+   * @returns {{todaySales, totalSales, totalTransactions, totalProductsSold, mostPurchasedProduct}}
+   */
+  getSummaryStats() {
+    const mp = this.mostPurchasedProduct;
+    return {
+      todaySales: this.todaySales,
+      totalSales: this.totalSales,
+      totalTransactions: this.count,
+      totalProductsSold: this.totalProductsSold,
+      mostPurchasedProduct: mp ? mp.product_name : "—"
+    };
+  }
 }
 
 // Singleton instance

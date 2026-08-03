@@ -124,7 +124,7 @@ html, body, .app-wrapper, .main-wrapper {
   border: none;
 }
 
-.pos-right > .card:first-child {
+.pos-right > .card[aria-label="Shopping Cart"] {
   border-radius: 24px 24px 0 0;
   max-height: 45vh;
   overflow-y: auto;
@@ -133,7 +133,7 @@ html, body, .app-wrapper, .main-wrapper {
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.3);
 }
 
-.pos-right > .card:last-child {
+.pos-right > .card[aria-label="Checkout"] {
   max-height: 40vh;
   overflow-y: auto;
   transform: translateY(100%);
@@ -161,8 +161,10 @@ html, body, .app-wrapper, .main-wrapper {
   display: inline-flex;
 }
 
-.mobile-checkout-fab {
-  display: flex;
+@media (max-width: 1023px) {
+  .mobile-checkout-fab {
+    display: flex;
+  }
 }
 
 .cart-table-wrap {
@@ -265,9 +267,9 @@ html, body, .app-wrapper, .main-wrapper {
 .modal-detail-row { font-size: 12px; }
 .modal__actions { flex-direction: column; gap: 8px; }
 
-/* Toasts */
+/* Toasts: positioned safely above the floating Mobile Checkout FAB (bottom: 84px) */
 .toast { font-size: 12px; max-width: 280px; min-width: 200px; padding: 10px 14px; }
-#toast-container { bottom: 16px; right: 12px; }
+#toast-container { bottom: 84px; right: 16px; }
 
 /* Inputs & buttons: ensure touch-friendly */
 .input { padding: 10px 12px; font-size: 14px; }
@@ -457,10 +459,11 @@ html, body, .app-wrapper, .main-wrapper {
   .page-header { margin-bottom: 12px; }
   .page-header__title { font-size: 20px; }
 
-  /* POS: restore two-column layout */
+  /* POS: restore strict two-column desktop layout */
   .pos-layout {
-    grid-template-columns: 1fr clamp(300px, 28vw, 380px);
-    gap: 14px;
+    display: grid;
+    grid-template-columns: 1fr clamp(350px, 26vw, 400px);
+    gap: 16px;
     height: 100%;
     overflow: hidden;
   }
@@ -469,6 +472,23 @@ html, body, .app-wrapper, .main-wrapper {
     height: 100%;
     min-height: 0;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Product grid: exactly 5 cards per row on standard desktop screens */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 12px;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .mobile-checkout-fab {
+    display: none !important;
   }
 
   .pos-right {
@@ -509,72 +529,89 @@ html, body, .app-wrapper, .main-wrapper {
     flex: 0 0 auto;
     overflow-y: auto;
     max-height: 48vh;
+    max-width: 460px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .sheet-handle-bar {
-    display: none !important;
+  .card[aria-label="Checkout"] {
+    max-width: 480px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .mobile-cart-close-btn {
-    display: none !important;
+  .checkout-totals {
+    padding: 10px 18px 12px;
   }
 
-  .mobile-checkout-fab {
-    display: none !important;
+  .totals-row {
+    font-size: 13px;
+    padding: 6px 0;
   }
 
-  .cart-table-wrap {
-    max-height: none;
-    flex: 1;
-    min-height: 0;
+  .totals-row--total {
+    font-size: 17px;
+    padding-top: 8px;
   }
 
-  /* Product grid: restore internal scroll */
-  .product-grid {
-    height: auto;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
+  .checkout-form {
+    padding: 0 18px 14px;
+    gap: 10px;
   }
 
-  /* Product cards: desktop sizes */
-  .product-card__image-wrap { height: clamp(80px, 8vw, 95px); }
-  .product-card__name { font-size: 11.5px; height: 2.5em; } /* 2 lines */
-
-  .data-table tbody td.products-cell {
-    max-width: 250px; /* Desktop max-width */
-    flex-direction: row;
+  .checkout-form .input {
+    padding: 10px 14px;
+    font-size: 14px;
   }
-  .product-card__price { font-size: 13.5px; }
-  .product-card__body { padding: 7px 9px; gap: 2px; }
 
-  .product-card__actions .qty-stepper { height: 28px; }
-  .product-card__actions .btn { height: 28px; font-size: 11px; padding: 0 6px; }
-  .qty-stepper { height: 28px; }
-  .qty-btn { width: 22px; height: 28px; font-size: 13px; }
+  .checkout-form .payment-input-wrap .input {
+    padding-left: 38px !important;
+    padding-right: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    height: 44px;
+    border-radius: var(--radius-md);
+  }
 
-  .catalog-controls { margin-bottom: 10px; }
-  .catalog-controls .input-icon-wrap { min-width: 220px; }
+  .checkout-form .payment-input-wrap .payment-currency {
+    left: 14px;
+    font-size: 16px;
+    color: var(--color-primary);
+  }
 
-  .category-tab { padding: 8px 14px; font-size: 12.5px; }
+  .change-display {
+    padding: 10px 14px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
 
-  /* Cart: restore compact */
-  .cart-header { padding: 8px 12px; }
-  .cart-title { font-size: 12.5px; }
-  .cart-row__name { min-width: 100px; max-width: 130px; }
-  .cart-qty-btn { width: 22px; height: 22px; }
+  .change-label {
+    font-size: 12.5px;
+  }
 
-  .checkout-totals { padding: 0 16px 10px; }
-  .totals-row { font-size: 12px; }
-  .checkout-form { padding: 0 16px 12px; }
-  .checkout-actions { padding: 0 16px 14px; }
+  .change-value {
+    font-size: 16px;
+  }
+
+  .checkout-actions {
+    padding: 0 18px 16px;
+    gap: 8px;
+  }
 
   /* Dashboard */
-  .stat-cards { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .stat-card { padding: 18px; }
-  .stat-icon { width: 44px; height: 44px; font-size: 18px; }
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card { padding: 18px 20px; }
+  .stat-icon { width: 44px; height: 44px; font-size: 20px; }
   .stat-value { font-size: 20px; }
-  .stat-label { font-size: 10.5px; }
+  .stat-label { font-size: 11px; }
 
   .report-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
   .chart-canvas-wrap { height: 300px; }
@@ -622,6 +659,12 @@ html, body, .app-wrapper, .main-wrapper {
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (min-width: 1440px) {
   .main-content { padding: 20px 24px; }
+
+  /* Product grid: up to 6 cards per row on large monitors */
+  .product-grid {
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 14px;
+  }
 
   .product-card__actions .qty-stepper { height: 30px; }
   .product-card__actions .btn { height: 30px; font-size: 11.5px; padding: 0 8px; }

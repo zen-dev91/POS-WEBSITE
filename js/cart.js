@@ -1,7 +1,4 @@
-/**
- * cart.js
- * Bayan Basket POS System — Shopping Cart Manager
- */
+
 
 class Cart {
   constructor() {
@@ -26,11 +23,12 @@ class Cart {
    * @param {number} qty
    */
   addItem(product, qty = 1) {
-    const existing = this._items.find((i) => i.product_id === product.product_id);
+    const safeQty = Math.max(1, parseInt(qty) || 1);
+    const existing = this._items.find((i) => Number(i.product_id) === Number(product.product_id));
     if (existing) {
-      existing.quantity += qty;
+      existing.quantity += safeQty;
     } else {
-      this._items.push({ ...product, quantity: qty });
+      this._items.push({ ...product, quantity: safeQty });
     }
     this._notify();
   }
@@ -40,7 +38,7 @@ class Cart {
    * @param {number} productId
    */
   removeItem(productId) {
-    this._items = this._items.filter((i) => i.product_id !== productId);
+    this._items = this._items.filter((i) => Number(i.product_id) !== Number(productId));
     this._notify();
   }
 

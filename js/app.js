@@ -1,10 +1,4 @@
-/**
- * app.js
- * Bayan Basket POS System — Main Application Controller
- * Orchestrates all UI rendering, event handling, and state management.
- */
 
-// ─── Global State ─────────────────────────────────────────────────────────────
 
 window.cashierName = "MC KING";
 
@@ -376,6 +370,10 @@ function clearCatalogFilters() {
 // ─── Cart ─────────────────────────────────────────────────────────────────────
 
 function initCart() {
+  cart.subscribe(renderCart);
+  cart.subscribe(renderCheckout);
+  cart.subscribe(updateCartBadge);
+  cart.subscribe(updateMobileCartFAB);
   renderCart(cart);
 }
 
@@ -453,11 +451,13 @@ function renderCart(c) {
 function initCheckout() {
   // Use event delegation to support both desktop and dynamic mobile cart elements
   document.body.addEventListener("click", (e) => {
-    const target = e.target;
-    if (target.matches("#checkout-btn")) {
+    const checkoutBtn = e.target.closest("#checkout-btn");
+    const clearCartBtn = e.target.closest("#clear-cart-btn");
+
+    if (checkoutBtn) {
       handleCheckout();
     }
-    if (target.matches("#clear-cart-btn")) {
+    if (clearCartBtn) {
       if (cart.isEmpty) return showToast("Cart is already empty", "info");
       cart.clear();
       showToast("Cart cleared", "info");
@@ -903,6 +903,270 @@ function renderPagination(container, current, total, onPageChange) {
     btn.addEventListener("click", () => onPageChange(parseInt(btn.dataset.page)));
   });
 }
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+
+let dashboardChartInstance = null;
+
+function initDashboard() {
+  renderDashboard();
+
+  const filterSelect = document.getElementById("dash-chart-filter");
+  if (filterSelect) {
+    filterSelect.addEventListener("change", () => {
+      renderDashboardChart();
+    });
+  }
+}
+
+function renderDashboard() {
+  const stats = (typeof transactionManager !== "undefined" && typeof transactionManager.getSummaryStats === "function")
+    ? transactionManager.getSummaryStats()
+    : {
+        todaySales: transactionManager ? transactionManager.todaySales : 0,
+        totalSales: transactionManager ? transactionManager.totalSales : 0,
+        totalTransactions: transactionManager ? transactionManager.count : 0,
+        totalProductsSold: transactionManager ? transactionManager.totalProductsSold : 0,
+        mostPurchasedProduct: (transactionManager && transactionManager.mostPurchasedProduct) ? transactionManager.mostPurchasedProduct.product_name : "—"
+      };
+
+  const todaySalesEl   = document.getElementById("dash-today-sales");
+  const totalSalesEl   = document.getElementById("dash-total-sales");
+  const txnCountEl     = document.getElementById("dash-transactions");
+  const productsSoldEl = document.getElementById("dash-products-sold");
+  const totalProdsEl   = document.getElementById("dash-total-products");
+  const customersEl    = document.getElementById("dash-total-customers");
+  const lowStockEl     = document.getElementById("dash-low-stock");
+  const topProductEl   = document.getElementById("dash-most-purchased");
+
+  if (todaySalesEl)   todaySalesEl.textContent   = formatCurrency(stats.todaySales);
+  if (totalSalesEl)   totalSalesEl.textContent   = formatCurrency(stats.totalSales);
+  if (txnCountEl)     txnCountEl.textContent     = stats.totalTransactions;
+  if (productsSoldEl) productsSoldEl.textContent = stats.totalProductsSold;
+  if (totalProdsEl)   totalProdsEl.textContent   = groceryItems ? groceryItems.length : 50;
+  if (customersEl)    customersEl.textContent    = stats.totalTransactions;
+  if (lowStockEl)     lowStockEl.textContent     = "0";
+  if (topProductEl)   topProductEl.textContent   = stats.mostPurchasedProduct || "—";
+
+  renderDashboardChart();
+}
+
+function getDashboardChartData(timeframe = "weekly") {
+  const transactions = transactionManager ? transactionManager.all : [];
+  const labels = [];
+  const dataPoints = [];
+
+  const now = new Date();
+
+  if (timeframe === "daily") {
+    // Past 7 days breakdown
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const dateStr = formatDate(d);
+      const dayLabel = d.toLocaleDateString("en-PH", { weekday: "short" });
+      labels.push(dayLabel);
+
+      const dayTotal = transactions
+        .filter((t) => t.date === dateStr)
+        .reduce((sum, t) => sum + t.total, 0);
+      dataPoints.push(dayTotal);
+    }
+  } else if (timeframe === "monthly") {
+    // Past 4 weeks breakdown
+    for (let i = 3; i >= 0; i--) {
+      const weekLabel = `Week ${4 - i}`;
+      labels.push(weekLabel);
+      const startDay = i * 7;
+      const endDay = (i + 1) * 7;
+
+      const weekTotal = transactions
+        .filter((t) => {
+          const diffDays = Math.floor((now - t.rawDate) / (1000 * 60 * 60 * 24));
+          return diffDays >= startDay && diffDays < endDay;
+        })
+        .reduce((sum, t) => sum + t.total, 0);
+
+      dataPoints.push(weekTotal);
+    }
+  } else {
+    // Weekly (Default - Last 7 Days)
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const dateStr = formatDate(d);
+      const label = d.toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+      labels.push(label);
+
+      const dayTotal = transactions
+        .filter((t) => t.date === dateStr)
+        .reduce((sum, t) => sum + t.total, 0);
+      dataPoints.push(dayTotal);
+    }
+  }
+
+  return { labels, dataPoints };
+}
+
+function renderDashboardChart() {
+  const canvas = document.getElementById("dash-sales-canvas");
+  if (!canvas) return;
+
+  const filterEl = document.getElementById("dash-chart-filter");
+  const timeframe = filterEl ? filterEl.value : "weekly";
+  const { labels, dataPoints } = getDashboardChartData(timeframe);
+
+  const isDark = document.documentElement.classList.contains("dark");
+  const textColor = isDark ? "#94A3B8" : "#64748B";
+  const gridColor = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  const primaryColor = "#6366F1";
+
+  // If Chart.js library is loaded
+  if (typeof Chart !== "undefined") {
+    if (dashboardChartInstance) {
+      dashboardChartInstance.destroy();
+    }
+
+    const ctx = canvas.getContext("2d");
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, "rgba(99, 102, 241, 0.4)");
+    gradient.addColorStop(1, "rgba(99, 102, 241, 0.0)");
+
+    dashboardChartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Sales Revenue (₱)",
+            data: dataPoints,
+            borderColor: primaryColor,
+            borderWidth: 3,
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: primaryColor,
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: isDark ? "#1E293B" : "#FFFFFF",
+            titleColor: isDark ? "#F8FAFC" : "#0F172A",
+            bodyColor: primaryColor,
+            borderColor: isDark ? "#334155" : "#E2E8F0",
+            borderWidth: 1,
+            padding: 12,
+            displayColors: false,
+            callbacks: {
+              label: (ctx) => `Sales: ${formatCurrency(ctx.parsed.y)}`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: { color: textColor, font: { family: "Inter, sans-serif", size: 11 } },
+          },
+          y: {
+            grid: { color: gridColor },
+            ticks: {
+              color: textColor,
+              font: { family: "Inter, sans-serif", size: 11 },
+              callback: (v) => `₱${v}`,
+            },
+            beginAtZero: true,
+          },
+        },
+      },
+    });
+  } else {
+    // Fallback Canvas Rendering
+    renderFallbackCanvasChart(canvas, labels, dataPoints);
+  }
+}
+
+function renderFallbackCanvasChart(canvas, labels, dataPoints) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0) return;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width;
+  const h = rect.height;
+  const padding = { top: 20, right: 20, bottom: 40, left: 60 };
+  const graphW = w - padding.left - padding.right;
+  const graphH = h - padding.top - padding.bottom;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const maxVal = Math.max(100, ...dataPoints);
+  const isDark = document.documentElement.classList.contains("dark");
+
+  // Grid lines
+  ctx.strokeStyle = isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 4; i++) {
+    const y = padding.top + (graphH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(w - padding.right, y);
+    ctx.stroke();
+
+    const val = Math.round(maxVal - (maxVal / 4) * i);
+    ctx.fillStyle = isDark ? "#94A3B8" : "#64748B";
+    ctx.font = "11px Inter, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`₱${val}`, padding.left - 8, y + 4);
+  }
+
+  // Draw Line & Points
+  if (dataPoints.length > 0) {
+    const stepX = graphW / Math.max(1, dataPoints.length - 1);
+    ctx.beginPath();
+    dataPoints.forEach((val, idx) => {
+      const x = padding.left + idx * stepX;
+      const y = padding.top + graphH - (val / maxVal) * graphH;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = "#6366F1";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Draw Points & Labels
+    dataPoints.forEach((val, idx) => {
+      const x = padding.left + idx * stepX;
+      const y = padding.top + graphH - (val / maxVal) * graphH;
+
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#6366F1";
+      ctx.fill();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? "#94A3B8" : "#64748B";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(labels[idx] || "", x, h - 12);
+    });
+  }
+}
 
 // ─── Reports ──────────────────────────────────────────────────────────────────
 
@@ -913,23 +1177,25 @@ function initReports() {
 // ─── Mobile Cart & Bottom Sheet ────────────────────────────────────────────────
 
 function initMobileCart() {
-  const fab = document.getElementById("mobile-checkout-fab");
   const posRight = document.getElementById("pos-right");
-  const closeBtn = document.getElementById("mobile-cart-close-btn");
 
-  if (fab && posRight) {
-    fab.addEventListener("click", () => {
-      posRight.classList.add("pos-right--open");
+  // Global event delegation for mobile checkout FAB and close button
+  document.body.addEventListener("click", (e) => {
+    const fab = e.target.closest("#mobile-checkout-fab");
+    const closeBtn = e.target.closest("#mobile-cart-close-btn");
+    const handleBar = e.target.closest(".sheet-handle-bar");
+    const currentPosRight = document.getElementById("pos-right");
+
+    if (fab && currentPosRight) {
+      currentPosRight.classList.add("pos-right--open");
       document.body.classList.add("sheet-open");
-    });
-  }
+    }
 
-  if (closeBtn && posRight) {
-    closeBtn.addEventListener("click", () => {
-      posRight.classList.remove("pos-right--open");
+    if ((closeBtn || handleBar) && currentPosRight) {
+      currentPosRight.classList.remove("pos-right--open");
       document.body.classList.remove("sheet-open");
-    });
-  }
+    }
+  });
 
   if (posRight) {
     posRight.addEventListener("click", (e) => {

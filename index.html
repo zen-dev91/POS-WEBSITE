@@ -26,7 +26,9 @@
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
     <!-- Brand Header -->
     <div class="sidebar__header">
-      <div class="sidebar__logo" aria-hidden="true">🛒</div>
+      <div class="sidebar__logo-wrap">
+        <img src="assets/logo.jpg" alt="Bayan Basket Logo" class="sidebar__logo-img" />
+      </div>
       <div class="sidebar__brand">
         <div class="sidebar__name">Bayan Basket</div>
         <div class="sidebar__tagline">Everyday Essentials, Proudly Filipino.</div>
@@ -142,7 +144,7 @@
                   type="search"
                   id="catalog-search"
                   class="input"
-                  placeholder="Search by name or ID… (Ctrl+/)"
+                  placeholder="Search by name or ID…"
                   aria-label="Search products"
                   autocomplete="off"
                 />
@@ -322,7 +324,7 @@
           <p class="page-header__subtitle">Today's overview at a glance</p>
         </div>
 
-        <!-- Stat Cards -->
+        <!-- Stat Cards (8 Modern KPI Cards for Desktop) -->
         <div class="stat-cards">
           <div class="stat-card stat-card--green">
             <div class="stat-icon stat-icon--green" aria-hidden="true">💰</div>
@@ -331,13 +333,23 @@
               <div class="stat-label">Today's Sales</div>
             </div>
           </div>
+
           <div class="stat-card stat-card--blue">
-            <div class="stat-icon stat-icon--blue" aria-hidden="true">🧾</div>
+            <div class="stat-icon stat-icon--blue" aria-hidden="true">💵</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-total-sales">₱0.00</div>
+              <div class="stat-label">Total Sales</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--cyan">
+            <div class="stat-icon stat-icon--cyan" aria-hidden="true">🧾</div>
             <div class="stat-info">
               <div class="stat-value" id="dash-transactions">0</div>
               <div class="stat-label">Transactions</div>
             </div>
           </div>
+
           <div class="stat-card stat-card--yellow">
             <div class="stat-icon stat-icon--yellow" aria-hidden="true">📦</div>
             <div class="stat-info">
@@ -345,37 +357,61 @@
               <div class="stat-label">Products Sold</div>
             </div>
           </div>
-          <div class="stat-card stat-card--purple">
-            <div class="stat-icon" style="background:rgba(139,92,246,.1);" aria-hidden="true">🏆</div>
+
+          <div class="stat-card stat-card--indigo">
+            <div class="stat-icon stat-icon--indigo" aria-hidden="true">🏷️</div>
             <div class="stat-info">
-              <div class="stat-value" id="dash-most-purchased" style="font-size:14px;">—</div>
-              <div class="stat-label">Most Purchased</div>
+              <div class="stat-value" id="dash-total-products">50</div>
+              <div class="stat-label">Catalog Products</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--teal">
+            <div class="stat-icon stat-icon--teal" aria-hidden="true">👥</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-total-customers">0</div>
+              <div class="stat-label">Total Customers</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--orange">
+            <div class="stat-icon stat-icon--orange" aria-hidden="true">⚠️</div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-low-stock">0</div>
+              <div class="stat-label">Low Stock Alerts</div>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--purple">
+            <div class="stat-icon stat-icon--purple" aria-hidden="true">🏆</div>
+            <div class="stat-info">
+              <div class="stat-value stat-value--sm" id="dash-most-purchased">—</div>
+              <div class="stat-label">Best Selling Product</div>
             </div>
           </div>
         </div>
 
-        <!-- Quick Stats Info Card -->
-        <div class="card quick-tips-card">
-          <div class="card__body">
-            <h2 class="card__title tips-title">Quick Tips</h2>
-            <ul class="tips-list">
-              <li class="tips-item">
-                <span class="tips-icon">💡</span>
-                <span>Use <kbd class="kbd-shortcut">Ctrl+/</kbd> to quickly focus the product search bar.</span>
-              </li>
-              <li class="tips-item">
-                <span class="tips-icon">🎉</span>
-                <span>Customers automatically receive a <strong>10% discount</strong> when their order exceeds ₱1,000!</span>
-              </li>
-              <li class="tips-item">
-                <span class="tips-icon">🖨</span>
-                <span>After checkout, you can <strong>print</strong> or <strong>download</strong> the receipt instantly.</span>
-              </li>
-              <li class="tips-item">
-                <span class="tips-icon">🌙</span>
-                <span>Toggle <strong>Dark Mode</strong> using the moon icon in the top-right corner.</span>
-              </li>
-            </ul>
+        <!-- Sales Analytics Chart Card -->
+        <div class="card sales-analytics-card">
+          <div class="card__header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding: 18px 20px 12px; border-bottom: 1px solid var(--color-border);">
+            <div>
+              <h2 class="card__title" style="display:flex; align-items:center; gap:8px; font-size:16px;">
+                <span style="font-size:20px;">📈</span> Sales Analytics
+              </h2>
+              <p style="font-size:12px; color:var(--color-text-3); margin-top:2px;">Real-time revenue performance & transaction trends</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <select id="dash-chart-filter" class="select" style="padding:6px 12px; font-size:12.5px; border-radius:var(--radius-md); background:var(--color-surface-2); color:var(--color-text); border:1px solid var(--color-border); cursor:pointer;">
+                <option value="daily">Daily Sales</option>
+                <option value="weekly" selected>Weekly Trend</option>
+                <option value="monthly">Monthly Revenue</option>
+              </select>
+            </div>
+          </div>
+          <div class="card__body" style="padding: 18px 20px;">
+            <div class="chart-canvas-wrap" style="height: 300px; position: relative; width: 100%;">
+              <canvas id="dash-sales-canvas"></canvas>
+            </div>
           </div>
         </div>
       </section>
@@ -564,6 +600,7 @@
 <!-- ══════════════════════════════════════════════
      SCRIPTS (order matters)
 ══════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="js/data.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/cart.js"></script>
