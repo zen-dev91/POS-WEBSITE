@@ -171,7 +171,12 @@
           </div>
 
           <!-- ── Right: Cart + Checkout ──────────── -->
-          <aside class="pos-right" aria-label="Shopping Cart and Checkout">
+          <aside class="pos-right" id="pos-right" aria-label="Shopping Cart and Checkout">
+
+            <!-- Mobile Bottom Sheet Handle Bar -->
+            <div class="sheet-handle-bar" aria-hidden="true">
+              <span class="sheet-handle-pill"></span>
+            </div>
 
             <!-- Shopping Cart -->
             <div class="card" aria-label="Shopping Cart">
@@ -181,7 +186,10 @@
                   Shopping Cart
                   <span id="cart-badge" class="hidden" aria-label="Items in cart">0</span>
                 </div>
-                <button class="btn btn--ghost btn--sm" id="clear-cart-btn" aria-label="Clear all cart items">Clear All</button>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button class="btn btn--ghost btn--sm" id="clear-cart-btn" aria-label="Clear all cart items">Clear All</button>
+                  <button class="btn-icon mobile-cart-close-btn" id="mobile-cart-close-btn" aria-label="Close cart">✕</button>
+                </div>
               </div>
 
               <!-- Empty State -->
@@ -290,6 +298,19 @@
 
           </aside>
         </div>
+
+        <!-- Mobile Floating Checkout FAB -->
+        <button class="mobile-checkout-fab hidden" id="mobile-checkout-fab" aria-label="Open Mobile Checkout">
+          <div class="fab-left">
+            <span class="fab-icon">🛒</span>
+            <span class="fab-label">Checkout</span>
+            <span class="fab-badge" id="fab-cart-count">0</span>
+          </div>
+          <div class="fab-right">
+            <span class="fab-total" id="fab-cart-total">₱0.00</span>
+            <span class="fab-arrow">→</span>
+          </div>
+        </button>
       </section>
 
       <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -381,12 +402,24 @@
               autocomplete="off"
             />
           </div>
+          <div class="history-date-range">
+            <input type="date" id="history-date-start" class="input" aria-label="Start date">
+            <span class="date-range-separator">to</span>
+            <input type="date" id="history-date-end" class="input" aria-label="End date">
+          </div>
           <select class="select history-sort-select" id="history-sort" aria-label="Sort transactions">
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
             <option value="highest">Highest Amount</option>
             <option value="lowest">Lowest Amount</option>
           </select>
+          <button id="history-export-csv" class="btn btn--outline btn--sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button id="history-clear-filters" class="btn btn--ghost btn--sm">
+            Clear Filters
+          </button>
         </div>
 
         <!-- Table -->

@@ -22,6 +22,8 @@ let historyFilter = {
   search: "",
   sortBy: "newest",
   page: 1,
+  dateStart: null,
+  dateEnd: null,
 };
 
 // ─── DOM Ready ────────────────────────────────────────────────────────────────
@@ -36,17 +38,19 @@ document.addEventListener("DOMContentLoaded", () => {
   initHistory();
   initReports();
   initDashboard();
+  initMobileCart();
   initQuantityInputModal();
 
   // Subscribe cart to UI updates
   cart.subscribe(renderCart);
   cart.subscribe(renderCheckout);
   cart.subscribe(updateCartBadge);
+  cart.subscribe(updateMobileCartFAB);
 
   // Add ripple to all buttons
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (btn) createRipple(e);
+    if (btn) createRipple(e, btn);
   });
 });
 
@@ -447,30 +451,29 @@ function renderCart(c) {
 // ─── Checkout ─────────────────────────────────────────────────────────────────
 
 function initCheckout() {
-  const checkoutBtn = document.getElementById("checkout-btn");
-  const clearCartBtn = document.getElementById("clear-cart-btn");
-  const paymentInput = document.getElementById("payment-input");
-
-  if (paymentInput) {
-    paymentInput.addEventListener("input", () => {
-      updateChangeDisplay();
-    });
-  }
-
-  if (checkoutBtn) {
-    checkoutBtn.addEventListener("click", handleCheckout);
-  }
-
-  if (clearCartBtn) {
-    clearCartBtn.addEventListener("click", () => {
+  // Use event delegation to support both desktop and dynamic mobile cart elements
+  document.body.addEventListener("click", (e) => {
+    const target = e.target;
+    if (target.matches("#checkout-btn")) {
+      handleCheckout();
+    }
+    if (target.matches("#clear-cart-btn")) {
       if (cart.isEmpty) return showToast("Cart is already empty", "info");
       cart.clear();
       showToast("Cart cleared", "info");
-    });
-  }
+    }
+  });
+
+  document.body.addEventListener("input", (e) => {
+    const target = e.target;
+    if (target.matches("#payment-input")) {
+      updateChangeDisplay();
+    }
+  });
 
   renderCheckout(cart);
 }
+
 
 function renderCheckout(c) {
   const subtotalEl = document.getElementById("co-subtotal");
@@ -593,15 +596,38 @@ function closeSuccessModal() {
   setTimeout(() => modal.classList.add("hidden"), 300);
 }
 
+function clearHistoryFilters() {
+  // Reset filter object
+  historyFilter.search = "";
+  historyFilter.sortBy = "newest";
+  historyFilter.dateStart = null;
+  historyFilter.dateEnd = null;
+  historyFilter.page = 1;
+
+  // Reset input fields
+  document.getElementById("history-search").value = "";
+  document.getElementById("history-sort").value = "newest";
+  document.getElementById("history-date-start").value = "";
+  document.getElementById("history-date-end").value = "";
+
+  // Re-render the table
+  renderHistoryTable();
+  showToast("Filters cleared", "info");
+}
+
 // ─── Transaction History ──────────────────────────────────────────────────────
 
 function initHistory() {
   const searchInput = document.getElementById("history-search");
   const sortSelect = document.getElementById("history-sort");
+  const dateStartInput = document.getElementById("history-date-start");
+  const dateEndInput = document.getElementById("history-date-end");
+  const exportBtn = document.getElementById("history-export-csv");
+  const clearFiltersBtn = document.getElementById("history-clear-filters");
 
   if (searchInput) {
     searchInput.addEventListener("input", debounce(() => {
-      historyFilter.search = searchInput.value;
+      historyFilter.search = searchInput.value || "";
       historyFilter.page = 1;
       renderHistoryTable();
     }, 250));
@@ -614,6 +640,50 @@ function initHistory() {
     });
   }
 
+  if (dateStartInput && dateEndInput) {
+    const dateChangeHandler = debounce(() => {
+      const startVal = dateStartInput.value;
+      const endVal = dateEndInput.value;
+
+      if (startVal) {
+        const [y, m, d] = startVal.split("-").map(Number);
+        historyFilter.dateStart = new Date(y, m - 1, d);
+      } else {
+        historyFilter.dateStart = null;
+      }
+
+      if (endVal) {
+        const [y, m, d] = endVal.split("-").map(Number);
+        historyFilter.dateEnd = new Date(y, m - 1, d);
+      } else {
+        historyFilter.dateEnd = null;
+      }
+      historyFilter.page = 1;
+      renderHistoryTable();
+    }, 300);
+
+    dateStartInput.addEventListener("input", dateChangeHandler);
+    dateEndInput.addEventListener("input", dateChangeHandler);
+  }
+
+  if (exportBtn) {
+    exportBtn.addEventListener("click", exportHistoryToCSV);
+  }
+
+  if (clearFiltersBtn) {
+    clearFiltersBtn.addEventListener("click", clearHistoryFilters);
+  }
+
+  if (clearFiltersBtn) {
+    clearFiltersBtn.addEventListener("click", clearHistoryFilters);
+  }
+
+  // Event delegation for product details toggle buttons
+  document.getElementById("history-tbody")?.addEventListener("click", (e) => {
+    const toggleBtn = e.target.closest(".products-toggle-btn");
+    if (toggleBtn) toggleHistoryRowDetails(toggleBtn.closest(".history-row").dataset.transactionId);
+  });
+
   renderHistoryTable();
 }
 
@@ -622,7 +692,7 @@ function renderHistoryTable() {
   const paginationEl = document.getElementById("history-pagination");
   if (!tbody) return;
 
-  let transactions = transactionManager.search(historyFilter.search);
+  let transactions = transactionManager.search(historyFilter);
 
   // Sort
   if (historyFilter.sortBy === "oldest") {
@@ -656,16 +726,20 @@ function renderHistoryTable() {
   } else {
     tbody.innerHTML = paginated.map((t) => {
       const productSummary = t.products
-        .map((p) => `${p.product_name} ×${p.quantity}`)
+        .map((p) => `${p.product_name} ×${p.quantity}`) // Full summary for title
         .join(", ");
+      const displaySummary = productSummary.length > 60 ? productSummary.slice(0, 57) + "..." : productSummary;
+      const hasMoreProducts = productSummary.length > 60;
+
       return `
         <tr class="history-row animate-fadein">
-          <td><span class="txn-id">${escapeHtml(t.transactionId)}</span></td>
+          <td data-transaction-id="${t.transactionId}"><span class="txn-id">${escapeHtml(t.transactionId)}</span></td>
           <td>${escapeHtml(t.date)}</td>
           <td>${escapeHtml(t.time)}</td>
           <td>${escapeHtml(t.customerName)}</td>
           <td class="products-cell" title="${escapeHtml(productSummary)}">
-            ${escapeHtml(productSummary.length > 40 ? productSummary.slice(0, 40) + "…" : productSummary)}
+            <span class="products-summary">${escapeHtml(displaySummary)}</span>
+            ${hasMoreProducts ? `<button class="btn btn--ghost btn--sm products-toggle-btn" aria-label="View product details">View Details</button>` : ''}
           </td>
           <td class="text-center">${t.totalQuantity}</td>
           <td class="text-right amount-cell">${formatCurrency(t.total)}</td>
@@ -686,6 +760,113 @@ function renderHistoryTable() {
       renderHistoryTable();
     });
   }
+}
+
+function toggleHistoryRowDetails(transactionId) {
+  const row = document.querySelector(`.history-row[data-transaction-id="${transactionId}"]`);
+  if (!row) return;
+
+  const isExpanded = row.classList.contains("history-row--expanded");
+  const toggleBtn = row.querySelector(".products-toggle-btn");
+
+  if (isExpanded) {
+    // Collapse
+    row.classList.remove("history-row--expanded");
+    row.nextElementSibling?.remove(); // Remove the details row
+    if (toggleBtn) toggleBtn.textContent = "View Details";
+  } else {
+    // Expand
+    row.classList.add("history-row--expanded");
+    const transaction = transactionManager.all.find(t => t.transactionId === transactionId);
+    if (!transaction) return;
+
+    const detailsRow = document.createElement("tr");
+    detailsRow.classList.add("history-details-row");
+    detailsRow.innerHTML = `
+      <td colspan="8">
+        <div class="details-content">
+          <h4>Products:</h4>
+          <ul>
+            ${transaction.products.map(p => `
+              <li>
+                <span class="product-name">${escapeHtml(p.product_name)}</span> &times; ${p.quantity}
+                <span class="product-price">(${formatCurrency(p.product_price)} each)</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      </td>
+    `;
+    row.after(detailsRow); // Insert after the current row
+    if (toggleBtn) toggleBtn.textContent = "Hide Details";
+  }
+}
+
+function exportHistoryToCSV() {
+  // 1. Get filtered and sorted transactions (without pagination)
+  let transactions = transactionManager.search(historyFilter);
+
+  if (historyFilter.sortBy === "oldest") {
+    transactions = [...transactions].reverse();
+  } else if (historyFilter.sortBy === "highest") {
+    transactions = [...transactions].sort((a, b) => b.total - a.total);
+  } else if (historyFilter.sortBy === "lowest") {
+    transactions = [...transactions].sort((a, b) => a.total - b.total);
+  }
+
+  if (transactions.length === 0) {
+    showToast("No transactions to export.", "info");
+    return;
+  }
+
+  // 2. Convert to CSV string
+  const headers = [
+    "Transaction ID", "Date", "Time", "Customer Name", "Products",
+    "Total Quantity", "Subtotal", "Discount", "Total", "Payment", "Change"
+  ];
+
+  const escapeCSV = (val) => {
+    const str = String(val == null ? "" : val);
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      // Wrap in double quotes and escape existing double quotes
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const rows = transactions.map(t => {
+    const productSummary = t.products
+      .map(p => `${p.product_name} x${p.quantity}`)
+      .join("; "); // Use semicolon to avoid issues with commas in product names
+
+    return [
+      t.transactionId,
+      t.date,
+      t.time,
+      escapeCSV(t.customerName),
+      escapeCSV(productSummary),
+      t.totalQuantity,
+      t.subtotal,
+      t.discount,
+      t.total,
+      t.payment,
+      t.change
+    ].join(',');
+  });
+
+  const csvContent = [headers.join(','), ...rows].join('\n');
+
+  // 3. Trigger download
+  const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' }); // BOM for Excel compatibility
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  const timestamp = new Date().toISOString().slice(0, 10);
+  link.setAttribute("download", `bayan-basket-history-${timestamp}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
 
 function reprintReceipt(transactionId) {
@@ -727,6 +908,58 @@ function renderPagination(container, current, total, onPageChange) {
 
 function initReports() {
   // Reports are rendered when navigating to the section
+}
+
+// ─── Mobile Cart & Bottom Sheet ────────────────────────────────────────────────
+
+function initMobileCart() {
+  const fab = document.getElementById("mobile-checkout-fab");
+  const posRight = document.getElementById("pos-right");
+  const closeBtn = document.getElementById("mobile-cart-close-btn");
+
+  if (fab && posRight) {
+    fab.addEventListener("click", () => {
+      posRight.classList.add("pos-right--open");
+      document.body.classList.add("sheet-open");
+    });
+  }
+
+  if (closeBtn && posRight) {
+    closeBtn.addEventListener("click", () => {
+      posRight.classList.remove("pos-right--open");
+      document.body.classList.remove("sheet-open");
+    });
+  }
+
+  if (posRight) {
+    posRight.addEventListener("click", (e) => {
+      if (e.target === posRight) {
+        posRight.classList.remove("pos-right--open");
+        document.body.classList.remove("sheet-open");
+      }
+    });
+  }
+}
+
+function updateMobileCartFAB(c) {
+  const fab = document.getElementById("mobile-checkout-fab");
+  const countEl = document.getElementById("fab-cart-count");
+  const totalEl = document.getElementById("fab-cart-total");
+  const posRight = document.getElementById("pos-right");
+
+  if (!fab) return;
+
+  if (c.isEmpty || c.count === 0) {
+    fab.classList.add("hidden");
+    if (posRight) {
+      posRight.classList.remove("pos-right--open");
+      document.body.classList.remove("sheet-open");
+    }
+  } else {
+    fab.classList.remove("hidden");
+    if (countEl) countEl.textContent = c.count;
+    if (totalEl) totalEl.textContent = formatCurrency(c.total);
+  }
 }
 
 // ─── Quantity Input Modal ─────────────────────────────────────────────────────

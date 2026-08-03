@@ -1,7 +1,3 @@
-/**
- * utils.js
- * Bayan Basket POS System — Utility Functions
- */
 
 /**
  * Format a number as Philippine Peso currency.
@@ -82,9 +78,9 @@ function clamp(value, min, max) {
 /**
  * Create a ripple effect on button click.
  * @param {MouseEvent} e
+ * @param {HTMLElement} button
  */
-function createRipple(e) {
-  const button = e.currentTarget;
+function createRipple(e, button) {
   const circle = document.createElement("span");
   const diameter = Math.max(button.clientWidth, button.clientHeight);
   const radius = diameter / 2;
@@ -107,33 +103,44 @@ function createRipple(e) {
  * @param {number} duration
  */
 function showToast(message, type = "success", duration = 3000) {
-  const container = document.getElementById("toast-container");
-  if (!container) return;
+  try {
+    const container = document.getElementById("toast-container");
+    if (!container) {
+      console.warn("showToast: Toast container element with ID 'toast-container' not found. Toast not displayed.");
+      return;
+    }
 
-  const toast = document.createElement("div");
-  toast.className = `toast toast--${type}`;
+    const toast = document.createElement("div");
+    toast.className = `toast toast--${type}`;
 
-  const icons = {
-    success: "✓",
-    error: "✕",
-    info: "ℹ",
-    warning: "⚠",
-  };
+    const icons = {
+      success: "✓",
+      error: "✕",
+      info: "ℹ",
+      warning: "⚠",
+    };
 
-  toast.innerHTML = `
-    <span class="toast__icon">${icons[type] || icons.info}</span>
-    <span class="toast__message">${message}</span>
-  `;
+    // Ensure message is treated as a string and escaped for safety
+    const safeMessage = String(message);
+    toast.innerHTML = `
+      <span class="toast__icon">${icons[type] || icons.info}</span>
+      <span class="toast__message">${escapeHtml(safeMessage)}</span>
+    `;
 
-  container.appendChild(toast);
+    container.appendChild(toast);
 
-  // Trigger animation
-  requestAnimationFrame(() => toast.classList.add("toast--visible"));
+    // Trigger animation
+    requestAnimationFrame(() => toast.classList.add("toast--visible"));
 
-  setTimeout(() => {
-    toast.classList.remove("toast--visible");
-    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
-  }, duration);
+    setTimeout(() => {
+      toast.classList.remove("toast--visible");
+      toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    }, duration);
+  } catch (error) {
+    console.error("An error occurred in showToast:", error);
+    // Optionally, you could display a fallback message or alert here
+    // alert("An internal error occurred while trying to show a notification.");
+  }
 }
 
 /**

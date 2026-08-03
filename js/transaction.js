@@ -117,20 +117,42 @@ class TransactionManager {
   }
 
   /**
-   * Search transactions by query string.
+   * Search transactions by query string and date range.
    * Matches: transactionId, customerName, product names.
-   * @param {string} query
+   * @param {object} filter
+   * @param {string} filter.search
+   * @param {Date|null} filter.dateStart
+   * @param {Date|null} filter.dateEnd
    * @returns {Array<Transaction>}
    */
-  search(query) {
-    const q = query.toLowerCase().trim();
-    if (!q) return this.all;
-    return this._transactions.filter(
-      (t) =>
-        t.transactionId.toLowerCase().includes(q) ||
-        t.customerName.toLowerCase().includes(q) ||
-        t.products.some((p) => p.product_name.toLowerCase().includes(q))
-    );
+  search(filter) {
+    const { search: query, dateStart, dateEnd } = filter;
+    const q = query ? query.toLowerCase().trim() : "";
+
+    let results = this.all;
+
+    // Filter by text query
+    if (q) {
+      results = results.filter(
+        (t) =>
+          t.transactionId.toLowerCase().includes(q) ||
+          t.customerName.toLowerCase().includes(q) ||
+          t.products.some((p) => p.product_name.toLowerCase().includes(q))
+      );
+    }
+
+    // Filter by date range
+    if (dateStart) {
+      results = results.filter((t) => t.rawDate >= dateStart);
+    }
+
+    if (dateEnd) {
+      const endOfDay = new Date(dateEnd);
+      endOfDay.setHours(23, 59, 59, 999);
+      results = results.filter((t) => t.rawDate <= endOfDay);
+    }
+
+    return results;
   }
 
   /**
