@@ -593,6 +593,26 @@
 </div>
 
 <!-- ══════════════════════════════════════════════
+     RECEIPT MODAL
+══════════════════════════════════════════════ -->
+<div class="receipt-overlay hidden" id="receipt-modal-overlay" role="dialog" aria-modal="true" aria-label="Receipt Modal">
+  <div class="receipt-modal">
+    <button class="receipt-modal-close" id="receipt-modal-close" aria-label="Close receipt modal">&times;</button>
+    <div class="receipt-modal-body" id="receipt-modal-body">
+      <!-- Injected by ReceiptGenerator -->
+    </div>
+    <div class="receipt-modal-actions">
+      <button class="btn btn--primary" id="receipt-modal-print-btn" aria-label="Print receipt">
+        🖨 Print Receipt
+      </button>
+      <button class="btn btn--secondary" id="receipt-modal-download-btn" aria-label="Download receipt">
+        ⬇ Download
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
      TOAST CONTAINER
 ══════════════════════════════════════════════ -->
 <div id="toast-container" aria-live="polite" aria-atomic="false"></div>

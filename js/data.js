@@ -1,8 +1,3 @@
-/**
- * data.js
- * Bayan Basket POS System — Product Dataset
- * Single source of truth for all product data.
- */
 
 const groceryItems = [
   { product_id: 1,  product_name: "Dried Mangoes (200g)",                    product_price: 180, category: "Snacks & Sweets" },

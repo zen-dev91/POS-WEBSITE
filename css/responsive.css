@@ -305,10 +305,8 @@ html, body, .app-wrapper, .main-wrapper {
   }
   .product-card__price { font-size: 12.5px; }
 
-  .product-card__actions .qty-stepper { height: 32px; }
-  .product-card__actions .btn { height: 32px; font-size: 10.5px; }
-  .qty-stepper { height: 32px; }
-  .qty-btn { width: 28px; height: 32px; }
+  .product-card__actions .qty-stepper { height: 38px; }
+  .product-card__actions .btn.product-card__btn { height: 38px; font-size: 13px; }
 
   .cart-table-wrap { max-height: 220px; }
 
@@ -476,11 +474,11 @@ html, body, .app-wrapper, .main-wrapper {
     flex-direction: column;
   }
 
-  /* Product grid: exactly 5 cards per row on standard desktop screens */
+  /* Product grid: 4 columns on small laptops (1024px - 1365px) */
   .product-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr) !important;
-    gap: 12px;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 14px;
     height: auto;
     flex: 1;
     min-height: 0;
@@ -655,36 +653,28 @@ html, body, .app-wrapper, .main-wrapper {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   BREAKPOINT: ≥ 1440px — Desktop monitors
+   BREAKPOINT: 1600px – 1919px — Large Laptops & 1080p Desktop Monitors
    ═══════════════════════════════════════════════════════════════════════════ */
-@media (min-width: 1440px) {
-  .main-content { padding: 20px 24px; }
-
-  /* Product grid: up to 6 cards per row on large monitors */
+@media (min-width: 1600px) and (max-width: 1919px) {
   .product-grid {
-    grid-template-columns: repeat(6, 1fr) !important;
-    gap: 14px;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 16px;
   }
-
-  .product-card__actions .qty-stepper { height: 30px; }
-  .product-card__actions .btn { height: 30px; font-size: 11.5px; padding: 0 8px; }
-  .qty-stepper { height: 30px; }
-  .qty-btn { width: 24px; height: 30px; }
 
   .stat-card { padding: 20px; }
 }
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   BREAKPOINT: ≥ 1920px — Large desktop & ultrawide
+   BREAKPOINT: ≥ 1920px — Ultrawide & 4K Monitors
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (min-width: 1920px) {
   .main-content { padding: 24px 32px; }
 
-  .product-card__actions .qty-stepper { height: 32px; }
-  .product-card__actions .btn { height: 32px; font-size: 12px; padding: 0 10px; }
-  .qty-stepper { height: 32px; }
-  .qty-btn { width: 26px; height: 32px; }
+  .product-grid {
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 16px;
+  }
 }
 
 
